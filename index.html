@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Download Sage</title>
+
+<style>
+    * {
+        box-sizing: border-box;
+        font-family: Arial, sans-serif;
+    }
+
+    body {
+        margin: 0;
+        min-height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        background: black;
+        color: #fff;
+    }
+
+    .container {
+        text-align: center;
+        width: 90%;
+        max-width: 400px;
+    }
+
+    button {
+        padding: 14px 28px;
+        font-size: 18px;
+        border: none;
+        border-radius: 8px;
+        background: #00c853;
+        color: #fff;
+        cursor: pointer;
+        width: 100%;
+    }
+
+    button:disabled {
+        background: #555;
+        cursor: not-allowed;
+    }
+
+    .progress-wrapper {
+        margin-top: 20px;
+        display: none;
+    }
+
+    .progress-bar {
+        width: 100%;
+        height: 12px;
+        background: #333;
+        border-radius: 6px;
+        overflow: hidden;
+    }
+
+    .progress {
+        height: 100%;
+        width: 0%;
+        background: #00e676;
+        transition: width 0.2s;
+    }
+
+    .status {
+        margin-top: 10px;
+        font-size: 14px;
+    }
+
+    video {
+        margin-top: 20px;
+        width: 100%;
+        max-height: 240px;
+        display: none;
+        border-radius: 10px;
+        pointer-events: none; /* unclickable */
+    }
+</style>
+</head>
+<body>
+
+<div class="container">
+    <button id="downloadBtn">Download</button>
+
+    <div class="progress-wrapper" id="progressWrapper">
+        <div class="progress-bar">
+            <div class="progress" id="progress"></div>
+        </div>
+        <div class="status" id="status">Downloading...</div>
+    </div>
+
+    <video id="video" playsinline>
+        <source src="sage.mp4" type="video/mp4">
+        Your browser does not support the video tag.
+    </video>
+</div>
+
+<script>
+    const btn = document.getElementById("downloadBtn");
+    const progressWrapper = document.getElementById("progressWrapper");
+    const progress = document.getElementById("progress");
+    const status = document.getElementById("status");
+    const video = document.getElementById("video");
+
+    let finished = false; // 👈 track if video already played once
+
+    btn.addEventListener("click", () => {
+        btn.disabled = true;
+        progressWrapper.style.display = "block";
+
+        let percent = 0;
+
+        const interval = setInterval(() => {
+            percent += 5;
+            progress.style.width = percent + "%";
+
+            if (percent >= 100) {
+                clearInterval(interval);
+                status.textContent = "Download complete!";
+
+                setTimeout(() => {
+                    btn.style.display = "none";
+                    progressWrapper.style.display = "none";
+                    video.style.display = "block";
+
+                    video.muted = false;
+                    video.volume = 1.0;
+                    video.play().catch(() => {});
+                }, 500);
+            }
+        }, 150);
+    });
+
+    // Prevent pausing ONLY while video is playing for the first time
+    video.addEventListener("pause", () => {
+        if (!finished && video.currentTime > 0 && !video.ended) {
+            video.play().catch(() => {});
+        }
+    });
+
+    // Stop permanently after first play
+    video.addEventListener("ended", () => {
+        finished = true;
+        video.pause();
+        video.currentTime = video.duration; // stay on last frame
+    });
+</script>
+
+
+</body>
+</html>
